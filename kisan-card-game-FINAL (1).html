@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>किसान स्व-मूल्यांकन खेल - Kisan Self Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Hind:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --soil: #5C3D1E;
+    --wheat: #D4A843;
+    --leaf: #4A7C3F;
+    --sky: #6BAED6;
+    --sun: #F5C518;
+    --cream: #FEF5E4;
+    --bark: #8B5E3C;
+    --grass: #85B464;
+    --red-accent: #C0392B;
+    --shadow: rgba(92,61,30,0.25);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Hind', sans-serif;
+    background: #FEF0D0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(74,124,63,0.08) 0%, transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(212,168,67,0.1) 0%, transparent 40%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ========== HEADER ========== */
+  header {
+    background: linear-gradient(135deg, var(--soil) 0%, #7A4E2A 100%);
+    color: var(--cream);
+    text-align: center;
+    padding: 20px 20px 16px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  header::before {
+    content: '🌾 🌱 🌾 🌱 🌾 🌱 🌾 🌱 🌾 🌱 🌾';
+    display: block;
+    font-size: 18px;
+    letter-spacing: 4px;
+    opacity: 0.5;
+    margin-bottom: 8px;
+  }
+  header h1 {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(22px, 5vw, 36px);
+    font-weight: 800;
+    color: var(--sun);
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  header p {
+    font-size: clamp(12px, 2.5vw, 16px);
+    color: #f5deb3;
+    font-weight: 300;
+    letter-spacing: 1px;
+  }
+  header .viksit-bharat {
+    margin-top: 10px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #f5deb3;
+    letter-spacing: 1px;
+  }
+
+  /* ========== FARMER INFO SECTION ========== */
+  #farmer-info-section {
+    background: white;
+    max-width: 900px;
+    margin: 20px auto 0;
+    padding: 24px;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    position: relative;
+    z-index: 1;
+  }
+  #farmer-info-section h2 {
+    font-family: 'Baloo 2', cursive;
+    font-size: 20px;
+    color: var(--soil);
+    margin-bottom: 16px;
+  }
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .info-field label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--soil);
+    margin-bottom: 6px;
+  }
+  .info-field input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 2px solid #e0d5c5;
+    border-radius: 10px;
+    font-family: 'Hind', sans-serif;
+    font-size: 15px;
+    background: #FFFCF5;
+  }
+  .info-field input:focus {
+    outline: none;
+    border-color: var(--wheat);
+    box-shadow: 0 0 0 3px rgba(212,168,67,0.1);
+  }
+  #start-assessment-btn {
+    background: linear-gradient(135deg, var(--leaf), #5a9449);
+    color: white;
+    border: none;
+    padding: 14px 32px;
+    font-family: 'Baloo 2', cursive;
+    font-size: 17px;
+    font-weight: 700;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(74,124,63,0.3);
+    transition: all 0.3s;
+    width: 100%;
+  }
+  #start-assessment-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(74,124,63,0.4);
+  }
+  .farmer-display {
+    background: linear-gradient(135deg, #f8f4e6, #fff);
+    padding: 12px 20px;
+    border-radius: 10px;
+    margin: 20px auto;
+    max-width: 900px;
+    border-left: 4px solid var(--wheat);
+    display: none;
+  }
+  .farmer-display.show {
+    display: block;
+  }
+  .farmer-display p {
+    font-size: 15px;
+    color: var(--soil);
+    margin: 4px 0;
+  }
+  .farmer-display strong {
+    color: var(--leaf);
+    font-weight: 600;
+  }
+
+  /* ========== MAIN LAYOUT ========== */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+
+  /* ========== STAGE SECTION ========== */
+  .stage-section {
+    margin-bottom: 36px;
+  }
+  .stage-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 12px 20px;
+    border-radius: 12px;
+    color: white;
+    font-family: 'Baloo 2', cursive;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .stage-header.pre  { background: linear-gradient(135deg, #7A4E2A, #A0623C); }
+  .stage-header.prod { background: linear-gradient(135deg, #2D6A27, #4A7C3F); }
+  .stage-header.post { background: linear-gradient(135deg, #1A5276, #2471A3); }
+
+  /* ========== CARD GROUP ========== */
+  .card-group {
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 3px 16px var(--shadow);
+    border: 2px solid transparent;
+    transition: border-color 0.3s;
+  }
+  .card-group.answered {
+    border-color: var(--grass);
+  }
+  .card-group-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--soil);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-num {
+    background: var(--wheat);
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  /* ========== CHOICE CARDS ========== */
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .choice-card {
+    border: 2.5px solid #e0d5c5;
+    border-radius: 14px;
+    padding: 14px 12px;
+    cursor: pointer;
+    background: #FFFCF5;
+    transition: all 0.22s ease;
+    text-align: center;
+    user-select: none;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .choice-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--wheat);
+    box-shadow: 0 6px 20px rgba(212,168,67,0.25);
+  }
+  .choice-card.selected {
+    border-color: var(--leaf);
+    background: rgba(74,124,63,0.05);
+    box-shadow: 0 4px 16px rgba(74,124,63,0.3);
+  }
+  .choice-card.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    background: var(--leaf);
+    color: white;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+  }
+  .card-image {
+    width: 100%;
+    max-width: 150px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    background: #f5f5f5;
+  }
+  .card-image-placeholder {
+    width: 100%;
+    max-width: 150px;
+    height: 100px;
+    background: linear-gradient(135deg, #f0f0f0, #e0e0e0);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    color: #999;
+  }
+  .card-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--soil);
+    margin-top: 8px;
+    line-height: 1.4;
+  }
+  .card-sublabel {
+    font-size: 11px;
+    color: #888;
+    margin-top: 4px;
+  }
+
+  /* ========== SUBMIT BUTTON ========== */
+  #submit-wrap {
+    text-align: center;
+    margin-top: 32px;
+  }
+  #submit-btn {
+    background: linear-gradient(135deg, var(--sun), #f39c12);
+    color: white;
+    border: none;
+    padding: 16px 48px;
+    font-family: 'Baloo 2', cursive;
+    font-size: 20px;
+    font-weight: 700;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 6px 24px rgba(245,197,24,0.4);
+    transition: all 0.3s;
+  }
+  #submit-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 32px rgba(245,197,24,0.5);
+  }
+  #warning-msg {
+    display: none;
+    margin-top: 12px;
+    color: var(--red-accent);
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  /* ========== RESULT OVERLAY ========== */
+  #result-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s;
+  }
+  #result-overlay.show {
+    opacity: 1;
+    visibility: visible;
+  }
+  #result-card {
+    background: white;
+    padding: 32px;
+    border-radius: 20px;
+    max-width: 600px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    text-align: center;
+  }
+  .result-emoji {
+    font-size: 80px;
+    display: block;
+    margin-bottom: 16px;
+  }
+  .result-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--soil);
+    margin-bottom: 16px;
+  }
+  .result-score-big {
+    font-family: 'Baloo 2', cursive;
+    font-size: 64px;
+    font-weight: 800;
+    color: var(--leaf);
+    margin: 16px 0;
+  }
+  .result-score-big span {
+    font-size: 32px;
+    color: #999;
+  }
+  .result-category {
+    font-family: 'Baloo 2', cursive;
+    font-size: 24px;
+    font-weight: 700;
+    padding: 12px 24px;
+    border-radius: 12px;
+    margin: 16px 0;
+    display: inline-block;
+  }
+  .result-msg {
+    font-size: 16px;
+    line-height: 1.6;
+    color: #555;
+    margin: 20px 0;
+  }
+  .breakdown {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 24px 0;
+  }
+  .breakdown-item {
+    background: #f8f8f8;
+    padding: 12px;
+    border-radius: 10px;
+  }
+  .b-label {
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 4px;
+  }
+  .b-score {
+    font-family: 'Baloo 2', cursive;
+    font-size: 28px;
+    font-weight: 800;
+  }
+  .b-of {
+    font-size: 14px;
+    color: #999;
+  }
+  #play-again-btn {
+    background: var(--leaf);
+    color: white;
+    border: none;
+    padding: 14px 32px;
+    font-family: 'Baloo 2', cursive;
+    font-size: 17px;
+    font-weight: 700;
+    border-radius: 12px;
+    cursor: pointer;
+    margin-top: 20px;
+  }
+
+  .decision-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 12px 24px;
+    border: 2.5px solid #e0d5c5;
+    border-radius: 12px;
+    cursor: pointer;
+    background: #FFFCF5;
+    font-family: 'Hind', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--soil);
+    transition: all 0.22s;
+    user-select: none;
+  }
+  .decision-btn:hover {
+    border-color: var(--wheat);
+    transform: translateY(-2px);
+  }
+  .decision-btn.selected {
+    border-color: #8E44AD;
+    background: rgba(142,68,173,0.08);
+    box-shadow: 0 4px 14px rgba(142,68,173,0.25);
+  }
+
+  /* ========== AUDIO POPUP ========== */
+  #audio-popup {
+    display: none;
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1100;
+    background: white;
+    border-radius: 50px;
+    padding: 12px 24px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+    display: none;
+    align-items: center;
+    gap: 14px;
+    min-width: 300px;
+    max-width: 90vw;
+    border: 2px solid var(--wheat);
+    animation: slideUp 0.4s ease;
+  }
+  #audio-popup.show { display: flex; }
+  @keyframes slideUp {
+    from { transform: translateX(-50%) translateY(30px); opacity:0; }
+    to   { transform: translateX(-50%) translateY(0);    opacity:1; }
+  }
+  #audio-popup .ap-icon { font-size: 26px; }
+  #audio-popup .ap-label {
+    font-family: 'Baloo 2', cursive;
+    font-size: 14px;
+    color: var(--soil);
+    font-weight: 700;
+    flex: 1;
+  }
+  #audio-popup audio {
+    flex: 1;
+    min-width: 160px;
+    height: 36px;
+    accent-color: var(--leaf);
+  }
+  #audio-close-btn {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: #aaa;
+    padding: 2px 4px;
+  }
+  #audio-close-btn:hover { color: #555; }
+
+  @media (max-width: 600px) {
+    .info-grid { grid-template-columns: 1fr; }
+    .choices { grid-template-columns: 1fr; }
+    .breakdown { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌾 किसान स्व-मूल्यांकन खेल 🌾</h1>
+  <p>Farmer Self Assessment Card Game — Kisan Mela</p>
+  <div class="viksit-bharat">🇮🇳 विकसित भारत 🇮🇳</div>
+</header>
+
+<div id="farmer-info-section">
+  <h2>👨‍🌾 किसान की जानकारी</h2>
+  <div class="info-grid">
+    <div class="info-field">
+      <label for="farmer-name">किसान का नाम *</label>
+      <input type="text" id="farmer-name" placeholder="अपना नाम दर्ज करें" required>
+    </div>
+    <div class="info-field">
+      <label for="land-holding">भूमि (कट्ठा में) *</label>
+      <input type="number" id="land-holding" placeholder="जैसे: 5" min="0" step="0.1" required>
+    </div>
+  </div>
+  <button id="start-assessment-btn">🚀 मूल्यांकन शुरू करें</button>
+</div>
+
+<div id="farmer-display" class="farmer-display">
+  <p><strong>नाम:</strong> <span id="display-name"></span></p>
+  <p><strong>भूमि:</strong> <span id="display-land"></span> कट्ठा</p>
+</div>
+
+<main id="game-main" style="display: none;">
+  <!-- JS renders here -->
+</main>
+
+<div id="result-overlay">
+  <div id="result-card"></div>
+</div>
+
+<!-- ====== AUDIO POPUP (appears after result) ====== -->
+<!-- 
+  HOW TO ADD YOUR OWN AUDIO:
+  Replace the src="" below with a direct link to your MP3/WAV file.
+  You can host it on Google Drive (make public → get direct link),
+  Dropbox, or any web hosting.
+  Example: src="https://drive.google.com/uc?export=download&id=YOUR_FILE_ID"
+-->
+<div id="audio-popup">
+  <span class="ap-icon">🎵</span>
+  <span class="ap-label">बधाई हो! / Congratulations!</span>
+  <audio id="celebration-audio" controls autoplay>
+    <source src="" type="audio/mpeg" id="audio-source">
+    <!-- ↑ PASTE YOUR AUDIO FILE URL IN src="" ABOVE ↑ -->
+    Your browser does not support audio.
+  </audio>
+  <button id="audio-close-btn" title="Close">×</button>
+</div>
+
+<script>
+// ========== CONFIGURATION ==========
+const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbygHHfYNFufsu1cFlKshbDIxFtVXUSTvDM_UqUqIkU3jJ-k8tk54mSRAz5wJE1WOFbmhQ/exec';
+
+let farmerName = '';
+let landHolding = '';
+let selections = {};
+let totalScore = 0;
+
+// ========== GAME DATA ==========
+const STAGES = [
+  {
+    id: 'pre',
+    label: 'चरण 1: पूर्व उत्पादन',
+    icon: '🌱',
+    cls: 'pre',
+    totalPoints: 24,
+    groups: [
+      {
+        id: 1, num: '1', 
+        title: 'भूमि तैयारी / Land Preparation',
+        choices: [
+          { 
+            id: '1a', 
+            label: 'बैल / मैनुअल', 
+            sub: 'Bullock / Manual', 
+            pts: 3,
+            imageUrl: 'https://lh3.googleusercontent.com/d/1xLMHerRKOx1wXqp5-lFWCSWpHK7AlbdF'
+          },
+          { 
+            id: '1b', 
+            label: 'आधुनिक मशीनरी', 
+            sub: 'Modern Machinery', 
+            pts: 6,
+            imageUrl: 'https://lh3.googleusercontent.com/d/1jPuiPHXOK96-FPiSF3_O_8w71IPoOWFl'
+          },
+        ]
+      },
+      {
+        id: 2, num: '2', 
+        title: 'मिट्टी परीक्षण / Soil Testing',
+        choices: [
+          { 
+            id: '2a', 
+            label: 'परीक्षण नहीं', 
+            sub: 'No Testing', 
+            pts: 3,
+            imageUrl: ''  /* emoji placeholder */
+          },
+          { 
+            id: '2b', 
+            label: 'परीक्षण किया', 
+            sub: 'Soil Tested', 
+            pts: 6,
+            imageUrl: 'https://lh3.googleusercontent.com/d/1HimixfMPae2dPday2iWa9GCsMsw6xvhH'
+          },
+        ]
+      },
+      {
+        id: 3, num: '3', 
+        title: 'फसल बीमा / Crop Insurance',
+        choices: [
+          { 
+            id: '3a', 
+            label: 'बीमा नहीं', 
+            sub: 'No Insurance', 
+            pts: 3,
+            imageUrl: ''  /* emoji placeholder */
+          },
+          { 
+            id: '3b', 
+            label: 'बीमित', 
+            sub: 'Insured', 
+            pts: 6,
+            imageUrl: 'https://lh3.googleusercontent.com/d/1Bp620zhvXxwNegyYgY819R7wDS03kI1r'
+          },
+        ]
+      },
+      {
+        id: 4, num: '4', 
+        title: 'ऋण / कर्ज / Credit Loan',
+        choices: [
+          { 
+            id: '4a', 
+            label: 'गैर-संस्थागत', 
+            sub: 'Non-Institutional', 
+            pts: 3,
+            imageUrl: 'https://lh3.googleusercontent.com/d/16vH77VE21sOlXHxl8XbAi5ujyQ_BmqKV'
+          },
+          { 
+            id: '4b', 
+            label: 'संस्थागत ऋण', 
+            sub: 'Institutional Loan', 
+            pts: 6,
+            imageUrl: 'https://lh3.googleusercontent.com/d/1Gw47A7FpMDvDzSFmRrQuXAV6Ed3-uRZ6'
+          },
+        ]
+      },
+    ]
+  },
+  {
+    id: 'prod',
+    label: 'चरण 2: उत्पादन',
+    icon: '🌾',
+    cls: 'prod',
+    totalPoints: 32,
+    groups: [
+      {
+        id: 5, num: '5', 
+        title: 'बुआई विधि / Sowing Method',
+        choices: [
+          { 
+            id: '5a', 
+            label: 'छिड़काव', 
+            sub: 'Broadcasting', 
+            pts: 4,
+            imageUrl: 'https://lh3.googleusercontent.com/d/1IylfSnLHapEVF9Jdz5Wm41ull1O4rSHJ'
+          },
+          { 
+            id: '5b', 
+            label: 'लाइन में बुआई', 
+            sub: 'Line Sowing', 
+            pts: 8,
+            imageUrl: 'https://lh3.googleusercontent.com/d/19a2Oz7iRE8sUPKyqJFbBXXBXUpPk26mV'
+          },
+        ]
+      },
+      {
+        id: 6, num: '6', 
+        title: 'सिंचाई विधि / Irrigation Method',
+        choices: [
+          { 
+            id: '6a', 
+            label: 'बाढ़ सिंचाई', 
+            sub: 'Flood Irrigation', 
+            pts: 4,
+            imageUrl: 'https://lh3.googleusercontent.com/d/18teXUin5oXK85CNn0UCQSWm512AE8Cns'
+          },
+          { 
+            id: '6b', 
+            label: 'ड्रिप / स्प्रिंकलर', 
+            sub: 'Drip / Sprinkler', 
+            pts: 8,
+            imageUrl: 'https://lh3.googleusercontent.com/d/1tnOEh-hpHL3X1ZEGf7kiufhy6jgmcUe1'
+          },
+        ]
+      },
+      {
+        id: 7, num: '7', 
+        title: 'पोषक तत्व प्रबंधन / Nutrient Management',
+        choices: [
+          { 
+            id: '7a', 
+            label: 'अकार्बनिक', 
+            sub: 'Inorganic', 
+            pts: 4,
+            imageUrl: 'https://lh3.googleusercontent.com/d/1sOvosMjfLItURK9Uh6Ec6depxFLHK0-R'
+          },
+          { 
+            id: '7b', 
+            label: 'जैविक', 
+            sub: 'Organic', 
+            pts: 8,
+            imageUrl: 'https://lh3.googleusercontent.com/d/1UfKeTwnHeL7fcCnTufUaY-Y0UsfkJbfO'
+          },
+        ]
+      },
+      {
+        id: 8, num: '8', 
+        title: 'कीट और रोग प्रबंधन / Pest Management',
+        choices: [
+          { 
+            id: '8a', 
+            label: 'रासायनिक विधि', 
+            sub: 'Chemical Method', 
+            pts: 4,
+            imageUrl: 'https://lh3.googleusercontent.com/d/15E0DOGvvMSaDwVDsrkRXq9NF-rwSZ46D'
+          },
+          { 
+            id: '8b', 
+            label: 'जैविक विधि', 
+            sub: 'Biological Method', 
+            pts: 8,
+            imageUrl: 'https://lh3.googleusercontent.com/d/1WJK-kdjmXfZGRlAIWYwsThJfmObhZYKu'
+          },
+        ]
+      },
+    ]
+  },
+  {
+    id: 'post',
+    label: 'चरण 3: उत्पादन के बाद',
+    icon: '🏠',
+    cls: 'post',
+    totalPoints: 44,
+    groups: [
+      {
+        id: 9, num: '9', 
+        title: 'कटाई विधि / Harvesting Method',
+        choices: [
+          { 
+            id: '9a', 
+            label: 'मैनुअल / हंसिया', 
+            sub: 'Manual / Sickle', 
+            pts: 5,
+            imageUrl: 'https://lh3.googleusercontent.com/d/1LvZSnfxd1bpJ0spAszBu6q4RziXC2Evy'
+          },
+          { 
+            id: '9b', 
+            label: 'कंबाइन मशीन', 
+            sub: 'Combine Machine', 
+            pts: 11,
+            imageUrl: 'https://lh3.googleusercontent.com/d/1X-eiT9zf4u5uWclgp8204qYV8nvmXMEm'
+          },
+        ]
+      },
+      {
+        id: 10, num: '10', 
+        title: 'मूल्य वर्धन / Value Addition',
+        choices: [
+          { 
+            id: '10a', 
+            label: 'कच्ची उपज', 
+            sub: 'Raw Produce', 
+            pts: 5,
+            imageUrl: 'https://lh3.googleusercontent.com/d/1sO5InnF1BdGJXhGhs46lJt2V0pEmHlTR'
+          },
+          { 
+            id: '10b', 
+            label: 'प्रसंस्कृत उत्पाद', 
+            sub: 'Processed Product', 
+            pts: 11,
+            imageUrl: 'https://lh3.googleusercontent.com/d/1TPFvjY8Q9XMBOxYoOLdNKa4VTV_GgOuA'
+          },
+        ]
+      },
+      {
+        id: 11, num: '11', 
+        title: 'बाज़ार जागरूकता / Market Awareness',
+        choices: [
+          { 
+            id: '11a', 
+            label: 'मित्र / अन्य', 
+            sub: 'Friends / Others', 
+            pts: 5,
+            imageUrl: 'https://lh3.googleusercontent.com/d/1ZQZpIBgc6H56MI6DdV_E4qzIDeKsDEQk'
+          },
+          { 
+            id: '11b', 
+            label: 'डिजिटल / ऐप', 
+            sub: 'Digital / App', 
+            pts: 11,
+            imageUrl: 'https://lh3.googleusercontent.com/d/14uFgRVDwVVwxH2QD0dYswqJDYdv2VhcR'
+          },
+        ]
+      },
+      {
+        id: 12, num: '12', 
+        title: 'विपणन माध्यम / Market Channel',
+        choices: [
+          { 
+            id: '12a', 
+            label: 'स्थानीय बिक्री', 
+            sub: 'Local Traders', 
+            pts: 5,
+            imageUrl: 'https://lh3.googleusercontent.com/d/1uznb5M1NxwjoFODP0HTWIbtbH-eetbo5'
+          },
+          { 
+            id: '12b', 
+            label: 'एफपीओ / मंडी', 
+            sub: 'FPO / Mandi', 
+            pts: 11,
+            imageUrl: 'https://lh3.googleusercontent.com/d/1JKmnqiuyze8_Dfjg5GlRaxZbY6vqugUz'
+          },
+        ]
+      },
+    ]
+  }
+];
+
+// ========== START ASSESSMENT ==========
+document.getElementById('start-assessment-btn').addEventListener('click', function() {
+  const nameInput = document.getElementById('farmer-name');
+  const landInput = document.getElementById('land-holding');
+  
+  farmerName = nameInput.value.trim();
+  landHolding = landInput.value.trim();
+  
+  if (!farmerName) {
+    alert('कृपया अपना नाम दर्ज करें');
+    nameInput.focus();
+    return;
+  }
+  
+  if (!landHolding || parseFloat(landHolding) < 0) {
+    alert('कृपया वैध भूमि क्षेत्रफल दर्ज करें');
+    landInput.focus();
+    return;
+  }
+  
+  document.getElementById('farmer-info-section').style.display = 'none';
+  document.getElementById('farmer-display').classList.add('show');
+  document.getElementById('display-name').textContent = farmerName;
+  document.getElementById('display-land').textContent = landHolding;
+  document.getElementById('game-main').style.display = 'block';
+  
+  renderGame();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+// ========== RENDER GAME ==========
+function renderGame() {
+  const main = document.getElementById('game-main');
+  main.innerHTML = '';
+
+  STAGES.forEach(stage => {
+    const section = document.createElement('div');
+    section.className = 'stage-section';
+
+    const hdr = document.createElement('div');
+    hdr.className = `stage-header ${stage.cls}`;
+    hdr.innerHTML = `<span>${stage.icon}</span> ${stage.label}`;
+    section.appendChild(hdr);
+
+    stage.groups.forEach(group => {
+      const grp = document.createElement('div');
+      grp.className = 'card-group' + (selections[group.id] ? ' answered' : '');
+      grp.id = `group-${group.id}`;
+
+      grp.innerHTML = `
+        <div class="card-group-title">
+          <span class="card-num">${group.num}</span>
+          ${group.title}
+        </div>
+        <div class="choices" id="choices-${group.id}"></div>
+      `;
+      section.appendChild(grp);
+
+      const choicesDiv = grp.querySelector(`#choices-${group.id}`);
+      group.choices.forEach(choice => {
+        const card = document.createElement('div');
+        card.className = 'choice-card' + (selections[group.id] === choice.id ? ' selected' : '');
+        card.dataset.groupId = group.id;
+        card.dataset.choiceId = choice.id;
+        card.dataset.pts = choice.pts;
+        
+        // Emoji fallbacks for cards without photos
+        const emojiMap = {
+          '2a': '🧪', '3a': '🚫', '12a': '🏪'
+        };
+        // Image or placeholder — set imageUrl in the STAGES data above
+        const imageHtml = choice.imageUrl
+          ? `<img src="${choice.imageUrl}" class="card-image" alt="${choice.label}" onerror="this.parentNode.innerHTML='<div class=\\'card-image-placeholder\\'>' + (emojiMap['${choice.id}'] || '📷') + '</div>'">`
+          : `<div class="card-image-placeholder">${emojiMap[choice.id] || '📷'}</div>`;
+        
+        card.innerHTML = `
+          ${imageHtml}
+          <div class="card-label">${choice.label}</div>
+          <div class="card-sublabel">${choice.sub}</div>
+        `;
+        card.addEventListener('click', () => selectChoice(group.id, choice.id, choice.pts));
+        choicesDiv.appendChild(card);
+      });
+    });
+
+    main.appendChild(section);
+  });
+
+  // Extra Questions Section
+  const extraSection = document.createElement('div');
+  extraSection.className = 'stage-section';
+  extraSection.innerHTML = `
+    <div class="stage-header" style="background: linear-gradient(135deg, #6C3483, #8E44AD);">
+      <span>💬</span> अतिरिक्त जानकारी / Additional Info
+    </div>
+
+    <div class="card-group" id="group-extra1">
+      <div class="card-group-title">
+        <span class="card-num" style="background:#8E44AD">13</span>
+        <span style="display:inline-block;vertical-align:middle;">
+          वर्तमान खेती में अपनाई गई प्रथाओं से आप अपनी <strong>आय</strong> में कितने % वृद्धि की उम्मीद करते हैं?
+          <br>
+          <small style="font-weight:400;color:#888;font-size:13px;">
+            How much % growth in <strong>income</strong> are you expecting with the current practices you follow?
+          </small>
+        </span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:6px;">
+        <input type="number" id="growth-input" min="0" max="500"
+          placeholder="जैसे / e.g. 20"
+          style="flex:1;padding:12px 16px;border:2px solid #e0d5c5;border-radius:10px;
+                 font-family:'Hind',sans-serif;font-size:18px;font-weight:600;
+                 background:#FFFCF5;color:var(--soil);outline:none;
+                 transition:border-color 0.2s;"
+          onfocus="this.style.borderColor='#8E44AD'"
+          onblur="this.style.borderColor='#e0d5c5'"
+          oninput="document.getElementById('group-extra1').classList.toggle('answered', this.value.trim()!='')">
+        <span style="font-size:22px;font-weight:800;color:#8E44AD;min-width:32px;">%</span>
+      </div>
+    </div>
+
+    <div class="card-group" id="group-extra2">
+      <div class="card-group-title">
+        <span class="card-num" style="background:#8E44AD">14</span>
+        परिवार में मुख्य निर्णय लेने वाले कौन हैं?<br>
+        <small style="font-weight:400;color:#888">Who is the key decision taker in the family?</small>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <label class="decision-btn" onclick="selectDecision('male')">
+          <input type="radio" name="decision" value="male" style="display:none">
+          <span>👨 पुरुष / Male</span>
+        </label>
+        <label class="decision-btn" onclick="selectDecision('female')">
+          <input type="radio" name="decision" value="female" style="display:none">
+          <span>👩 महिला / Female</span>
+        </label>
+        <label class="decision-btn" onclick="selectDecision('jointly')">
+          <input type="radio" name="decision" value="jointly" style="display:none">
+          <span>🤝 संयुक्त / Jointly</span>
+        </label>
+      </div>
+    </div>
+  `;
+  main.appendChild(extraSection);
+
+  // Submit button
+  const submitWrap = document.createElement('div');
+  submitWrap.id = 'submit-wrap';
+  submitWrap.innerHTML = `
+    <button id="submit-btn">🏆 जमा करें और स्कोर देखें</button>
+    <div id="warning-msg">⚠️ कृपया सभी सवालों का जवाब दें! / Please answer all questions!</div>
+  `;
+  main.appendChild(submitWrap);
+  
+  document.getElementById('submit-btn').addEventListener('click', submitGame);
+}
+
+let decisionMaker = '';
+
+function selectDecision(val) {
+  decisionMaker = val;
+  document.querySelectorAll('.decision-btn').forEach(btn => btn.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+  document.getElementById('group-extra2').classList.add('answered');
+}
+
+// ========== SELECT CHOICE ==========
+function selectChoice(groupId, choiceId, pts) {
+  document.querySelectorAll(`.choice-card[data-group-id="${groupId}"]`).forEach(c => c.classList.remove('selected'));
+  document.querySelector(`.choice-card[data-group-id="${groupId}"][data-choice-id="${choiceId}"]`).classList.add('selected');
+  
+  selections[groupId] = choiceId;
+  document.getElementById(`group-${groupId}`).classList.add('answered');
+  
+  // Calculate score
+  let score = 0;
+  STAGES.flatMap(s => s.groups).forEach(group => {
+    if (selections[group.id]) {
+      const choice = group.choices.find(c => c.id === selections[group.id]);
+      if (choice) score += choice.pts;
+    }
+  });
+  totalScore = score;
+}
+
+// ========== SUBMIT GAME ==========
+function submitGame() {
+  const allGroups = STAGES.flatMap(s => s.groups);
+  if (Object.keys(selections).length < allGroups.length) {
+    const warn = document.getElementById('warning-msg');
+    warn.style.display = 'block';
+    warn.textContent = '⚠️ कृपया सभी 12 सवालों का जवाब दें! / Please answer all 12 questions!';
+    setTimeout(() => warn.style.display = 'none', 3000);
+    for (let g of allGroups) {
+      if (!selections[g.id]) {
+        document.getElementById(`group-${g.id}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+        break;
+      }
+    }
+    return;
+  }
+
+  const growthInput = document.getElementById('growth-input');
+  if (!growthInput || growthInput.value.trim() === '') {
+    const warn = document.getElementById('warning-msg');
+    warn.style.display = 'block';
+    warn.textContent = '⚠️ कृपया वृद्धि % दर्ज करें! / Please enter expected growth %!';
+    setTimeout(() => warn.style.display = 'none', 3000);
+    document.getElementById('group-extra1').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  if (!decisionMaker) {
+    const warn = document.getElementById('warning-msg');
+    warn.style.display = 'block';
+    warn.textContent = '⚠️ कृपया निर्णय लेने वाले का चुनाव करें! / Please select decision maker!';
+    setTimeout(() => warn.style.display = 'none', 3000);
+    document.getElementById('group-extra2').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  // Calculate stage scores
+  const stageScores = STAGES.map(stage => {
+    let s = 0;
+    stage.groups.forEach(g => {
+      const ch = g.choices.find(c => c.id === selections[g.id]);
+      if (ch) s += ch.pts;
+    });
+    return { score: s, max: stage.totalPoints };
+  });
+
+  const maxTotal = STAGES.reduce((sum, s) => sum + s.totalPoints, 0); // 100
+  sendToGoogleSheets(totalScore, stageScores, growthInput.value.trim(), decisionMaker);
+  showResult(totalScore, stageScores, maxTotal);
+}
+
+// ========== SEND TO GOOGLE SHEETS ==========
+async function sendToGoogleSheets(totalScore, stageScores, growthExpected, decisionTaker) {
+  if (GOOGLE_SHEET_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') return;
+  
+  const allGroups = STAGES.flatMap(s => s.groups);
+  const category  = getCategory(totalScore).label;
+
+  // Build flat params object
+  const params = {
+    timestamp:    new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+    farmerName:   farmerName,
+    landHolding:  landHolding,
+    totalScore:   totalScore,
+    preScore:     stageScores[0].score,
+    prodScore:    stageScores[1].score,
+    postScore:    stageScores[2].score,
+    category:     category,
+    growthExpected: growthExpected + '%',
+    decisionTaker:  decisionTaker
+  };
+
+  // Add each Q answer + points
+  allGroups.forEach(group => {
+    const choice = group.choices.find(c => c.id === selections[group.id]);
+    params['Q' + group.id]          = choice ? choice.sub  : '';
+    params['Q' + group.id + '_pts'] = choice ? choice.pts  : 0;
+  });
+
+  // Send as GET with query string — works reliably with Apps Script + no-cors
+  try {
+    const qs  = Object.entries(params)
+      .map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(v))
+      .join('&');
+    await fetch(GOOGLE_SHEET_URL + '?action=save&' + qs, {
+      method: 'GET',
+      mode:   'no-cors'
+    });
+  } catch (err) {
+    console.error('Sheet error:', err);
+  }
+}
+
+// ========== GET CATEGORY ==========
+function getCategory(score) {
+  // Max possible = 24 + 32 + 44 = 100, so score IS the percentage
+  const pct = score;
+  if (pct >= 85) return { 
+    label: '🌟 उन्नत किसान / Advanced Farmer', 
+    msg: 'बहुत बढ़िया! आप आधुनिक और टिकाऊ तरीके अपना रहे हैं। आप अपने गांव के किसानों के लिए एक आदर्श हैं!', 
+    color: '#27AE60', 
+    bg: '#eafaf1' 
+  };
+  if (pct >= 65) return { 
+    label: '🌿 प्रगतिशील किसान / Progressive Farmer', 
+    msg: 'बहुत अच्छा! आपने कई अच्छी प्रथाएं अपनाई हैं। कुछ और सुधार से आप अगले स्तर पर पहुंच सकते हैं!', 
+    color: '#2471A3', 
+    bg: '#eaf4fb' 
+  };
+  if (pct >= 45) return { 
+    label: '🌱 विकासशील किसान / Growing Farmer', 
+    msg: 'अच्छी शुरुआत! बेहतर तरीकों को अपनाकर आप अपनी आय बढ़ा सकते हैं। सीखते रहें!', 
+    color: '#D4AC0D', 
+    bg: '#fefbea' 
+  };
+  return { 
+    label: '🪴 पारंपरिक किसान / Traditional Farmer', 
+    msg: 'आप पारंपरिक तरीके अपना रहे हैं। किसान मेला में नई तकनीकों के बारे में जानें और छोटे कदम उठाएं!', 
+    color: '#C0392B', 
+    bg: '#fef0f0' 
+  };
+}
+
+// ========== SHOW RESULT ==========
+function showResult(score, stageScores, maxTotal) {
+  maxTotal = maxTotal || 100;
+  const cat = getCategory(score);
+  const overlay = document.getElementById('result-overlay');
+  const card = document.getElementById('result-card');
+
+  const breakdownHTML = stageScores.map((s, i) => {
+    const colors = ['#7A4E2A', '#4A7C3F', '#2471A3'];
+    const labels = ['पूर्व उत्पादन', 'उत्पादन', 'उत्पादन के बाद'];
+    return `<div class="breakdown-item">
+      <div class="b-label">${labels[i]}</div>
+      <div class="b-score" style="color:${colors[i]}">${s.score}</div>
+      <div class="b-of">/ ${s.max}</div>
+    </div>`;
+  }).join('');
+
+  const emoji = score >= 85 ? '🏆' : score >= 65 ? '🌾' : score >= 45 ? '🌱' : '🪴';
+
+  card.innerHTML = `
+    <span class="result-emoji">${emoji}</span>
+    <div class="result-title">आपका मूल्यांकन परिणाम</div>
+    <div style="background: #f8f4e6; padding: 12px; border-radius: 8px; margin: 12px 0;">
+      <p style="margin: 4px 0;"><strong>किसान:</strong> ${farmerName}</p>
+      <p style="margin: 4px 0;"><strong>भूमि:</strong> ${landHolding} कट्ठा</p>
+    </div>
+    <div class="result-score-big">${score}<span>/ 100</span></div>
+    <div class="result-category" style="background:${cat.bg}; color:${cat.color}">${cat.label}</div>
+    <div class="result-msg">${cat.msg}</div>
+    <div class="breakdown">${breakdownHTML}</div>
+    <button id="play-again-btn">🔄 फिर से खेलें</button>
+  `;
+
+  document.getElementById('play-again-btn').addEventListener('click', resetGame);
+  
+  overlay.classList.add('show');
+  playCelebration();
+}
+
+// ========== FIREWORKS CANVAS ==========
+function createFireworks() {
+  // Remove existing canvas if any
+  const existing = document.getElementById('fireworks-canvas');
+  if (existing) existing.remove();
+
+  const canvas = document.createElement('canvas');
+  canvas.id = 'fireworks-canvas';
+  canvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;';
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  document.body.appendChild(canvas);
+
+  const ctx = canvas.getContext('2d');
+  const particles = [];
+  const colors = ['#F5C518','#FF4136','#2ECC40','#0074D9','#FF69B4','#FF8C00','#7B68EE','#00CED1','#FF6347','#ADFF2F'];
+
+  class Particle {
+    constructor(x, y, color) {
+      this.x = x; this.y = y; this.color = color;
+      this.vx = (Math.random() - 0.5) * 12;
+      this.vy = (Math.random() - 0.5) * 12 - 4;
+      this.alpha = 1;
+      this.gravity = 0.25;
+      this.radius = Math.random() * 4 + 2;
+      this.decay = Math.random() * 0.015 + 0.01;
+      this.shape = Math.random() > 0.5 ? 'circle' : 'rect';
+    }
+    update() {
+      this.vx *= 0.97;
+      this.vy += this.gravity;
+      this.x += this.vx;
+      this.y += this.vy;
+      this.alpha -= this.decay;
+    }
+    draw(c) {
+      c.save();
+      c.globalAlpha = Math.max(0, this.alpha);
+      c.fillStyle = this.color;
+      if (this.shape === 'circle') {
+        c.beginPath();
+        c.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        c.fill();
+      } else {
+        c.fillRect(this.x - this.radius, this.y - this.radius, this.radius * 2, this.radius * 2);
+      }
+      c.restore();
+    }
+  }
+
+  function burst(x, y) {
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    for (let i = 0; i < 80; i++) {
+      particles.push(new Particle(x, y, color));
+    }
+  }
+
+  // Launch bursts
+  const launchTimes = [0, 300, 600, 900, 1200, 1600, 2000, 2400, 2800];
+  launchTimes.forEach(t => {
+    setTimeout(() => {
+      const x = Math.random() * canvas.width;
+      const y = Math.random() * canvas.height * 0.6;
+      burst(x, y);
+    }, t);
+  });
+
+  let startTime = performance.now();
+  function animate(now) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      particles[i].update();
+      particles[i].draw(ctx);
+      if (particles[i].alpha <= 0) particles.splice(i, 1);
+    }
+    if (now - startTime < 4500 || particles.length > 0) {
+      requestAnimationFrame(animate);
+    } else {
+      canvas.remove();
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+// ========== APPLAUSE SOUND ==========
+function playApplause() {
+  try {
+    const ctx2 = new (window.AudioContext || window.webkitAudioContext)();
+    const duration = 4;
+    const sr = ctx2.sampleRate;
+
+    // ---- Crowd applause noise ----
+    const buf = ctx2.createBuffer(2, sr * duration, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      for (let i = 0; i < d.length; i++) {
+        const t = i / sr;
+        const env = Math.min(1, t * 6) * Math.exp(-t * 0.9);
+        d[i] = (Math.random() * 2 - 1) * env;
+      }
+    }
+    for (let w = 0; w < 8; w++) {
+      const src = ctx2.createBufferSource();
+      src.buffer = buf;
+      const gn = ctx2.createGain();
+      const filt = ctx2.createBiquadFilter();
+      filt.type = 'bandpass';
+      filt.frequency.value = 900 + w * 300;
+      filt.Q.value = 0.4;
+      src.connect(filt); filt.connect(gn); gn.connect(ctx2.destination);
+      const st = ctx2.currentTime + w * 0.06;
+      gn.gain.setValueAtTime(0, st);
+      gn.gain.linearRampToValueAtTime(0.14, st + 0.2);
+      gn.gain.exponentialRampToValueAtTime(0.001, st + duration - 0.3);
+      src.start(st); src.stop(st + duration);
+    }
+
+    // ---- Victory fanfare chimes ----
+    const fanfare = [
+      [523.25, 0.4], [659.25, 0.55], [783.99, 0.7],
+      [1046.5, 0.85], [1318.5, 1.0], [1567.98, 1.2],
+      [1046.5, 1.5], [1318.5, 1.65]
+    ];
+    fanfare.forEach(([freq, delay]) => {
+      const osc = ctx2.createOscillator();
+      const g = ctx2.createGain();
+      const rev = ctx2.createConvolver ? ctx2.createGain() : g;
+      osc.connect(g); g.connect(ctx2.destination);
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      const t = ctx2.currentTime + delay;
+      g.gain.setValueAtTime(0.3, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+      osc.start(t); osc.stop(t + 0.5);
+    });
+
+    // ---- "Hooray" style vocal chord simulation ----
+    const vocalFreqs = [220, 330, 440, 550];
+    vocalFreqs.forEach((freq, i) => {
+      const osc = ctx2.createOscillator();
+      const g = ctx2.createGain();
+      osc.connect(g); g.connect(ctx2.destination);
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq * 0.8, ctx2.currentTime + 0.3);
+      osc.frequency.linearRampToValueAtTime(freq * 1.1, ctx2.currentTime + 0.7);
+      osc.frequency.exponentialRampToValueAtTime(freq, ctx2.currentTime + 1.2);
+      g.gain.setValueAtTime(0, ctx2.currentTime + 0.3);
+      g.gain.linearRampToValueAtTime(0.06, ctx2.currentTime + 0.5);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx2.currentTime + 1.4);
+      osc.start(ctx2.currentTime + 0.3);
+      osc.stop(ctx2.currentTime + 1.5);
+    });
+
+  } catch(e) { console.log('Audio error', e); }
+}
+
+function playCelebration() {
+  createFireworks();
+  playApplause();
+  // Show audio popup if a custom audio source has been set
+  const audioSrc = document.getElementById('audio-source').src;
+  const popup = document.getElementById('audio-popup');
+  // Only show popup if src is non-empty and not just the page URL
+  if (audioSrc && !audioSrc.endsWith(window.location.href) && audioSrc !== window.location.href) {
+    popup.classList.add('show');
+    const audio = document.getElementById('celebration-audio');
+    audio.load();
+    audio.play().catch(() => {});
+  }
+}
+
+document.getElementById('audio-close-btn').addEventListener('click', () => {
+  document.getElementById('audio-popup').classList.remove('show');
+  document.getElementById('celebration-audio').pause();
+});
+
+// ========== RESET GAME ==========
+function resetGame() {
+  selections = {};
+  totalScore = 0;
+  farmerName = '';
+  landHolding = '';
+  decisionMaker = '';
+  
+  document.getElementById('result-overlay').classList.remove('show');
+  document.getElementById('audio-popup').classList.remove('show');
+  try { document.getElementById('celebration-audio').pause(); } catch(e) {}
+  document.getElementById('game-main').style.display = 'none';
+  document.getElementById('farmer-display').classList.remove('show');
+  document.getElementById('farmer-info-section').style.display = 'block';
+  document.getElementById('farmer-name').value = '';
+  document.getElementById('land-holding').value = '';
+  
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+</script>
+
+</body>
+</html>
